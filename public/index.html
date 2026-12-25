@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Все спортсмены на месте</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">Все спортсмены на месте</a>
+      <button id="sign-out" hidden>Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="narrow" id="sign-in">
+      <h1>Вход преподавателя</h1>
+      <p class="muted">Введите код доступа из окна запуска сервера.</p>
+      <form id="login-form">
+        <label for="pin">Код доступа</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" maxlength="64" required>
+        <button class="primary" type="submit">Войти</button>
+        <p class="error" id="login-error" role="alert"></p>
+      </form>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="section-header">
+        <div>
+          <h1>Посещаемость</h1>
+        </div>
+        <nav aria-label="Разделы панели">
+          <button class="tab" id="lessons-tab" type="button" aria-pressed="true">Занятия</button>
+          <button class="tab" id="journal-tab" type="button" aria-pressed="false">Журнал</button>
+        </nav>
+      </div>
+      <p class="notice" role="status" id="notice"></p>
+
+      <div id="lesson-page">
+        <section id="lesson-setup" class="setup">
+          <h2>Начать занятие</h2>
+          <form id="lesson-form">
+            <label for="subject">Дисциплина</label>
+            <input id="subject" name="subject" placeholder="Например, базы данных" minlength="2" maxlength="100" required>
+            <label for="group">Группа</label>
+            <select id="group" name="groupId" required></select>
+            <label for="room">Аудитория</label>
+            <select id="room" name="roomId" required></select>
+            <label for="late">Опоздание через, мин</label>
+            <input id="late" name="lateMinutes" type="number" value="1" min="1" max="90" required>
+            <p>Для отметки нужен сигнал маячка аудитории.</p>
+            <button type="submit" class="primary">Начать и показать QR</button>
+          </form>
+        </section>
+
+        <section id="live" hidden aria-label="Текущее занятие">
+          <div class="lesson-heading">
+            <div>
+              <h2 id="live-subject"></h2>
+              <p class="muted" id="live-meta"></p>
+            </div>
+            <label class="layout-fields" id="switch-label" for="active-lesson" hidden>Активное занятие<select id="active-lesson"></select></label>
+            <button id="finish" type="button">Завершить занятие</button>
+          </div>
+
+          <div class="workspace-grid">
+            <section>
+              <h3>QR для отметки</h3>
+              <div class="qr-display"><img id="qr-image" width="210" height="210" alt="QR-код для отметки" hidden></div>
+              <p class="qr-caption">Смена кода через <span id="qr-seconds">…</span></p>
+              <p class="qr-caption muted" id="qr-address" hidden></p>
+            </section>
+            <section>
+              <div class="roster-heading">
+                <h3>Список группы</h3>
+                <p id="live-count"></p>
+              </div>
+              <div id="live-roster" class="table-wrap"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <section id="journal" hidden>
+        <div class="lesson-heading">
+          <h2>Журнал занятий</h2>
+          <label class="layout-fields" for="journal-lesson">Занятие<select id="journal-lesson"></select></label>
+        </div>
+        <form class="attendance-report" id="attendance-report" action="/api/attendance.xlsx" method="get" hidden>
+          <label for="report-group">Группа<select id="report-group" name="groupId"></select></label>
+          <label for="report-subject">Предмет<select id="report-subject" name="subject"></select></label>
+          <button type="submit">Скачать в excel</button>
+        </form>
+        <p class="muted" id="empty-journal">Занятий пока нет.</p>
+        <div id="journal-data" hidden>
+          <section><h3>Отметки</h3><div id="journal-roster" class="table-wrap"></div></section>
+          <section class="separator"><h3>История изменений</h3><div id="journal-audit" class="table-wrap"></div></section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="correction">
+    <form id="correction-form">
+      <h2>Исправить отметку</h2>
+      <p class="muted" id="correction-student"></p>
+      <label for="status">Статус</label>
+      <select id="status" name="status">
+        <option value="present">Присутствует</option>
+        <option value="late">Опоздал</option>
+        <option value="absent">Отсутствует</option>
+      </select>
+      <label for="reason">Причина</label>
+      <textarea id="reason" name="reason" rows="3" maxlength="250" placeholder="Необязательно"></textarea>
+      <p class="error" id="correction-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="cancel-correction" type="button">Отмена</button>
+        <button class="primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
